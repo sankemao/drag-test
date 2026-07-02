@@ -21,17 +21,17 @@ function App() {
   const itemPositionsRef = useRef([])
 
   // FLIP 核心：拍摄快照（纯粹在原生 DOM 层面工作，不依赖当前 React 状态）
-  const getDOMRects = (currentElements) => {
+  const getDOMRects = useCallback((currentElements) => {
     const rects = new Map()
     currentElements.forEach(el => {
       const id = el.getAttribute('data-id')
       if (id) rects.set(id, el.getBoundingClientRect())
     })
     return rects
-  }
+  }, [])
 
   // FLIP 核心：直接对发生物理交换的 DOM 节点施加过渡动画
-  const applyFLIPToDOM = (firstRects, currentElements, currentDraggingId) => {
+  const applyFLIPToDOM = useCallback((firstRects, currentElements, currentDraggingId) => {
     const lastRects = getDOMRects(currentElements)
 
     currentElements.forEach(el => {
@@ -65,7 +65,7 @@ function App() {
         }
       }
     })
-  }
+  }, [getDOMRects])
 
   const handleMouseDown = useCallback((e, item) => {
     e.preventDefault()
@@ -197,7 +197,7 @@ function App() {
 
     document.addEventListener('mousemove', handleMouseMove)
     document.addEventListener('mouseup', handleMouseUp)
-  }, [])
+  }, [applyFLIPToDOM, getDOMRects])
 
   return (
     <div className="app">
