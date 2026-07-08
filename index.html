@@ -5,9 +5,88 @@
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Vite + React</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: linear-gradient(135deg, #f5f7ff 0%, #e8ecff 100%);
+        color: #22304a;
+      }
+
+      #root {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+
+      #drag-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        width: min(480px, 100%);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .item {
+        background: #ffffff;
+        border: 1px solid #dfe6ff;
+        border-radius: 16px;
+        padding: 16px 18px;
+        box-shadow: 0 8px 24px rgba(93, 110, 180, 0.12);
+        cursor: grab;
+        user-select: none;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px rgba(93, 110, 180, 0.18);
+      }
+
+      .item:active {
+        cursor: grabbing;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <div id="root">
+      <ul id="drag-list">
+        <li class="item" draggable="true">条目 1</li>
+        <li class="item" draggable="true">条目 2</li>
+        <li class="item" draggable="true">条目 3</li>
+      </ul>
+    </div>
   </body>
+  <script type="module">
+    import { HighPerformanceFlipper } from "./Flipper.js";
+    const list = document.getElementById("drag-list");
+    const items = document.querySelectorAll(".item");
+
+    // 1. 初始化引擎
+    const flipper = new HighPerformanceFlipper(list);
+    flipper.registerItems(items);
+
+    // 2. 绑定事件
+    let draggedElement = null;
+
+    list.addEventListener("dragstart", (e) => {
+      draggedElement = e.target;
+      // 记录初始位置，供 FLIP 初次测算
+      items.forEach(
+        (el) => (el.dataset.lastTop = el.getBoundingClientRect().top),
+      );
+    });
+
+    list.addEventListener("dragover", (e) => {
+      const targetItem = e.target.closest(".item");
+      if (!targetItem || targetItem === draggedElement) return;
+
+      // 🚀 交给我们的工业级引擎来调度！
+      flipper.onDragOver(e, draggedElement, targetItem);
+    });
+  </script>
 </html>
