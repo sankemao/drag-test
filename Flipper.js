@@ -74,6 +74,13 @@ export class HighPerformanceFlipper {
           return;
         }
 
+        // 【关键修复】在 DOM 重排前，记录所有元素的当前位置
+        // 这样才能确保每次交换都基于前一个稳定状态，而不是拖动初始时的位置
+        const currentElements = Array.from(this.container.children);
+        currentElements.forEach((el) => {
+          el.dataset.lastTop = el.getBoundingClientRect().top;
+        });
+
         // -------------------------------------------------------------
         // 【核心操作：根据滑动方向，硬核原生重构 DOM】
         // -------------------------------------------------------------
